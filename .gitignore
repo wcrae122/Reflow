@@ -1,0 +1,12 @@
+# Xcode / build output
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+.DS_Store
+
+# Local secrets（金鑰只放本機，不進版本控制）
+*.xcconfig.local
+Secrets.swift
+Secrets.plist

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflow｜被打斷，也能 90 秒回神</title>
+<meta name="description" content="Reflow 是一款專注中被打斷之後，帶你回來的注意力管理 App。寫一張回歸卡、用 90 秒回神，把注意力記成一本帳。">
+<meta property="og:title" content="Reflow｜被打斷，也能 90 秒回神">
+<meta property="og:description" content="回歸卡 × 90 秒回神 × 注意力帳本 × 內建 Gemini。">
+<meta property="og:image" content="screenshots/02-focus.png">
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --surface: #fffdfa;
+    --muted-surface: #eae6dc;
+    --stroke: #e2ddd2;
+    --ink: #1b1d21;
+    --secondary: #5b6068;
+    --tertiary: #8d9199;
+    --accent: #2f5bea;
+    --accent-soft: #e8edfd;
+    --on-accent: #ffffff;
+    --mint: #178f6b;
+    --mint-soft: #e3f4ed;
+    --coral: #d4514a;
+    --coral-soft: #fbe9e7;
+    --gold: #9a6a12;
+    --gold-soft: #f8efd9;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .wrap { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
+  h1, h2, h3, h4 { letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+  p { margin: 0; }
+
+  /* Nav */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 19px; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; }
+  .nav-links { display: flex; gap: 26px; align-items: center; }
+  .nav-links a { color: var(--secondary); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a.cta { color: var(--on-accent); background: var(--ink); padding: 9px 18px; border-radius: 999px; }
+  .nav-links a.cta:hover { color: #fff; }
+  @media (max-width: 760px) { .nav-links a:not(.cta) { display: none; } }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.02fr .98fr; gap: 52px; align-items: center; padding: 44px 0 84px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--stroke); font-size: 12.5px; font-weight: 700;
+    color: var(--secondary); letter-spacing: .02em;
+  }
+  h1 { font-size: clamp(40px, 5.6vw, 66px); margin: 22px 0 18px; font-weight: 850; line-height: 1.1; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: clamp(16px, 1.7vw, 18.5px); color: var(--secondary); max-width: 530px; line-height: 1.8; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 14px;
+    text-decoration: none; font-weight: 700; font-size: 15px; transition: transform .15s ease, background .15s ease;
+    border: 1px solid transparent;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.ghost { background: var(--surface); border-color: var(--stroke); color: var(--ink); }
+  .meta { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--stroke); }
+  .meta strong { display: block; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meta span { font-size: 12.5px; color: var(--tertiary); font-weight: 600; }
+
+  /* Phone trio */
+  .phones { position: relative; height: 590px; }
+  .phone {
+    position: absolute; width: 238px; padding: 7px; border-radius: 34px; background: #1f2228;
+    box-shadow: 0 30px 60px rgba(30, 33, 40, .16);
+  }
+  .phone img { display: block; width: 100%; border-radius: 27px; }
+  .phone.a { left: 0; top: 32px; transform: rotate(-4deg); z-index: 1; }
+  .phone.b { left: 33%; top: 0; z-index: 3; }
+  .phone.c { left: 60%; top: 52px; transform: rotate(4deg); z-index: 2; }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 20px; }
+    .phones { height: 520px; max-width: 520px; width: 100%; margin: 0 auto; }
+    .phone { width: 204px; }
+    .phone.a { left: 1%; top: 30px; }
+    .phone.b { left: 31%; }
+    .phone.c { left: 59%; top: 44px; }
+  }
+  @media (max-width: 560px) { .phones { height: 430px; } .phone { width: 168px; } }
+
+  /* Sections */
+  section { padding: 76px 0; }
+  .band + section, section + section { border-top: 1px solid var(--stroke); }
+  .head { max-width: 640px; margin-bottom: 38px; }
+  .tag { display: block; color: var(--accent); font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: clamp(27px, 3.4vw, 38px); font-weight: 840; }
+  .head p { color: var(--secondary); margin-top: 12px; font-size: 16px; }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tab {
+    background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 24px 22px;
+  }
+  .tab .n { font-size: 12px; font-weight: 800; color: var(--tertiary); letter-spacing: .08em; }
+  .tab h3 { font-size: 19px; margin: 10px 0 8px; }
+  .tab p { color: var(--secondary); font-size: 14.5px; line-height: 1.7; }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .tabs { grid-template-columns: 1fr; } }
+
+  /* Flow */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: step; }
+  .step { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 24px 20px; }
+  .step .num {
+    width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 14px; margin-bottom: 16px;
+  }
+  .step h3 { font-size: 17px; margin-bottom: 7px; }
+  .step p { color: var(--secondary); font-size: 14px; line-height: 1.7; }
+  .step .pill { display: inline-block; margin-top: 14px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--mint-soft); color: var(--mint); }
+  @media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .flow { grid-template-columns: 1fr; } }
+
+  /* Feature list */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 26px 24px; }
+  .feature .mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-size: 17px; margin-bottom: 16px; }
+  .mark.blue { background: var(--accent-soft); }
+  .mark.mint { background: var(--mint-soft); }
+  .mark.coral { background: var(--coral-soft); }
+  .mark.gold { background: var(--gold-soft); }
+  .feature h3 { font-size: 18px; margin-bottom: 8px; }
+  .feature p { color: var(--secondary); font-size: 14.5px; line-height: 1.75; }
+  .feature.wide { grid-column: span 2; }
+  @media (max-width: 860px) { .features { grid-template-columns: 1fr 1fr; } .feature.wide { grid-column: span 2; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } .feature.wide { grid-column: span 1; } }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 16px; }
+  .shot img { width: 100%; display: block; border-radius: 22px; border: 1px solid var(--stroke); background: var(--surface); box-shadow: 0 16px 36px rgba(30, 33, 40, .07); }
+  .shot span { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: var(--secondary); font-weight: 600; }
+  @media (max-width: 900px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .gallery { grid-template-columns: 1fr 1fr; } }
+
+  /* AI */
+  .ai {
+    display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px; align-items: start;
+    background: var(--surface); border: 1px solid var(--stroke); border-radius: 28px; padding: 38px;
+  }
+  .ai h2 { margin-bottom: 14px; }
+  .ai p { color: var(--secondary); font-size: 15.5px; line-height: 1.85; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .pill.blue { background: var(--accent-soft); color: var(--accent); }
+  .pill.green { background: var(--mint-soft); color: var(--mint); }
+  .pill.amber { background: var(--gold-soft); color: var(--gold); }
+  .ai-list { display: grid; gap: 10px; }
+  .ai-item { background: var(--paper); border-radius: 16px; padding: 16px 18px; }
+  .ai-item h4 { font-size: 15px; margin-bottom: 3px; }
+  .ai-item p { font-size: 13.5px; line-height: 1.65; }
+  @media (max-width: 860px) { .ai { grid-template-columns: 1fr; padding: 28px; } }
+
+  /* Rules */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .table-card { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 8px 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 14px 0; border-bottom: 1px solid var(--stroke); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; letter-spacing: .06em; color: var(--tertiary); font-weight: 700; }
+  td.plus { color: var(--mint); font-weight: 800; white-space: nowrap; }
+  td.minus { color: var(--coral); font-weight: 800; white-space: nowrap; }
+  .notes { display: grid; gap: 12px; }
+  .note { background: var(--surface); border: 1px solid var(--stroke); border-radius: 18px; padding: 18px 20px; }
+  .note h4 { font-size: 15px; margin-bottom: 4px; }
+  .note p { color: var(--secondary); font-size: 14px; line-height: 1.7; }
+  @media (max-width: 860px) { .rules { grid-template-columns: 1fr; } }
+
+  /* CTA */
+  .cta { text-align: center; padding: 86px 0 80px; }
+  .cta img.icon { width: 86px; height: 86px; border-radius: 22px; box-shadow: 0 18px 44px rgba(47, 91, 234, .22); }
+  .cta h2 { margin: 22px 0 12px; }
+  .cta p { color: var(--secondary); max-width: 520px; margin: 0 auto; }
+  .cta .actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--stroke); padding: 28px 0 44px; color: var(--tertiary); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <nav>
+    <div class="brand"><img src="appicon.png" alt="Reflow App 圖示"> Reflow</div>
+    <div class="nav-links">
+      <a href="#tabs">四個分頁</a>
+      <a href="#flow">怎麼運作</a>
+      <a href="#screens">畫面</a>
+      <a href="#ai">AI</a>
+      <a class="cta" href="#download">開始使用</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="border:0">
+    <div>
+      <span class="eyebrow">Resume × Attention Ledger</span>
+      <h1>被打斷，<br>也能 <em>90 秒回神</em>。</h1>
+      <p class="lead">Reflow 不要求你永不分心。它只做兩件事：在你被打斷時，用一張「回歸卡」和 90 秒呼吸帶你回到剛才的位置；然後把每一次專注與分心，記成一本看得懂的注意力帳本。</p>
+      <div class="actions">
+        <a class="btn primary" href="#screens">看看畫面 →</a>
+        <a class="btn ghost" href="#ai">Gemini 已內建，打開即用</a>
+      </div>
+      <div class="meta">
+        <div><strong>4 個分頁</strong><span>專注・任務・統計・設定</span></div>
+        <div><strong>90 秒</strong><span>4-7-8 回神流程</span></div>
+        <div><strong>4 段圖表</strong><span>7 天 → 1 年</span></div>
+        <div><strong>0 設定</strong><span>Gemini 已內建</span></div>
+      </div>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone a"><img src="screenshots/02-focus.png" alt=""></div>
+      <div class="phone b"><img src="screenshots/12-active-session.png" alt=""></div>
+      <div class="phone c"><img src="screenshots/14-reentry-gemini.png" alt=""></div>
+    </div>
+  </section>
+
+  <section id="tabs" class="reveal">
+    <div class="head">
+      <span class="tag">Four tabs</span>
+      <h2>打開只看到一件事：現在的時間</h2>
+      <p>暖白紙張、深墨文字、細描邊平面卡片與單一藍色重點；淺色與深色模式都清楚好讀。</p>
+    </div>
+    <div class="tabs">
+      <div class="tab">
+        <div class="n">01</div>
+        <h3>專注</h3>
+        <p>中央大字計時器；上方一行顯示目前任務與今日分鐘；底部一顆高對比按鈕。專注／短休息／長休息三段切換，各自有不同底色。</p>
+      </div>
+      <div class="tab">
+        <div class="n">02</div>
+        <h3>任務</h3>
+        <p>一次只列今天真的做得到的 1–3 件事。選為目前任務後綁定專注，完成時把分鐘數累積到任務上。</p>
+      </div>
+      <div class="tab">
+        <div class="n">03</div>
+        <h3>統計</h3>
+        <p>總覽先看今日與本週：專注長條圖（7 天／4 週／6 個月／1 年）、12 週熱度圖、每週 AI 帳單與中斷原因；帳本再記一筆與看明細。</p>
+      </div>
+      <div class="tab">
+        <div class="n">04</div>
+        <h3>設定</h3>
+        <p>分組列表：專注節奏、外觀（跟隨系統／淺色／深色）、通知、資料、關於與登出；AI 狀態與規則說明收在「說明」裡，不堆疊多餘文字。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="flow" class="reveal">
+    <div class="head">
+      <span class="tag">How it works</span>
+      <h2>從被打斷，到把自己帶回來</h2>
+      <p>不靠封鎖 App，也不靠自責。是一條可以重複練習的回神路徑。</p>
+    </div>
+    <div class="flow">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>選任務，寫回歸卡</h3>
+        <p>開始前用三步驟：挑任務與時長，寫下「我做到哪」與「下一步」。想得有點亂？把剛剛做的貼上，讓 Gemini 濃縮成兩句。</p>
+        <span class="pill">Gemini 整理</span>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>專注，被打斷了</h3>
+        <p>全神貫注只留倒數、任務與回歸卡。被打斷時選一個原因：通知、電話、有人找我、自己滑走、其他，不用想太久。</p>
+        <span class="pill">中斷原因</span>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>90 秒回神</h3>
+        <p>看一眼回歸卡、跟著 4-7-8 圓圈呼吸、只挑一件最小下一步。Gemini 再給一句對應中斷原因的溫和提醒。</p>
+        <span class="pill">4-7-8 呼吸</span>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h3>我回來了</h3>
+        <p>自動記下中斷損失與回神 +15 點，回到剛才的位置。完成專注後每分鐘 +1 點，也累積到綁定的任務。</p>
+        <span class="pill">+15 點</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="reveal">
+    <div class="head">
+      <span class="tag">Features</span>
+      <h2>一個 App，兩種照顧注意力的方式</h2>
+      <p>回神幫你回到當下；統計與帳本幫你看見長期節奏。</p>
+    </div>
+    <div class="features">
+      <div class="feature wide">
+        <div class="mark blue">◷</div>
+        <h3>Resume／回神</h3>
+        <p>回歸卡、三步驟開始、全螢幕專注、本機通知、離開前景偵測、中斷原因、90 秒回合、4-7-8 呼吸、最小下一步與彩帶回饋。時間以時間戳計算，中斷期間不計；放棄需二次確認。</p>
+      </div>
+      <div class="feature">
+        <div class="mark mint">☕</div>
+        <h3>短休息與長休息</h3>
+        <p>首頁滑到薄荷綠休息畫布，一鍵開始。休息不計點，時間到以通知提醒；每完成 N 次專注，首頁建議來一段長休息。</p>
+      </div>
+      <div class="feature">
+        <div class="mark gold">✓</div>
+        <h3>任務綁定</h3>
+        <p>今日待辦可完成、復原與刪除；設為目前任務後顯示在專注頁上方，並依實際專注分鐘累積。可從任務卡直接 ▶ 開始。</p>
+      </div>
+      <div class="feature">
+        <div class="mark blue">▤</div>
+        <h3>Swift Charts</h3>
+        <p>專注時間長條圖可切換 7 天、4 週、6 個月、1 年；今天或本週以深色標示，空狀態與無障礙標籤都齊全。</p>
+      </div>
+      <div class="feature">
+        <div class="mark coral">▦</div>
+        <h3>12 週熱度圖</h3>
+        <p>每一格是一天，顏色越深代表專注越久，搭配連續天數，一眼看見自己的節奏。</p>
+      </div>
+      <div class="feature">
+        <div class="mark mint">✎</div>
+        <h3>注意力帳本</h3>
+        <p>今日結餘、存入與支出；一句話記帳會自動分類、算分鐘數，也能手動微調。篩選、按日分組、長按刪除。</p>
+      </div>
+      <div class="feature">
+        <div class="mark gold">↯</div>
+        <h3>中斷原因</h3>
+        <p>近 7 天依次數排序的橫向長條，直接看見最常打斷自己的來源，下週先調整其中一個就好。</p>
+      </div>
+      <div class="feature">
+        <div class="mark blue">💡</div>
+        <h3>TipKit 情境提示</h3>
+        <p>第一次提示寫回歸卡、帳本空白時提示一句話記帳、有專注紀錄時提示產生週帳單；完成動作後自動退場。</p>
+      </div>
+      <div class="feature">
+        <div class="mark mint">🌏</div>
+        <h3>繁體中文 × English</h3>
+        <p>String Catalog 共 499 條字串，介面與離線 AI 回覆都會跟系統語言切換。</p>
+      </div>
+      <div class="feature">
+        <div class="mark coral">⌂</div>
+        <h3>登入與隱私</h3>
+        <p>每次開啟都先回到登入頁；密碼以鹽值 + SHA-256 雜湊儲存。資料只留在這台裝置，Gemini Key 不顯示於介面。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens" class="reveal">
+    <div class="head">
+      <span class="tag">Screens</span>
+      <h2>極簡紙張，把力氣留給專注</h2>
+      <p>以下皆為模擬器實際畫面，包含淺色、深色、英文與 Gemini 即時結果。</p>
+    </div>
+    <div class="gallery">
+      <div class="shot"><img src="screenshots/01-login.png" alt="登入畫面" loading="lazy"><span>登入</span></div>
+      <div class="shot"><img src="screenshots/02-focus.png" alt="專注首頁" loading="lazy"><span>專注首頁</span></div>
+      <div class="shot"><img src="screenshots/03-focus-dark.png" alt="深色專注首頁" loading="lazy"><span>深色模式</span></div>
+      <div class="shot"><img src="screenshots/04-tasks.png" alt="任務" loading="lazy"><span>今日任務</span></div>
+      <div class="shot"><img src="screenshots/12-active-session.png" alt="專注中" loading="lazy"><span>全螢幕專注</span></div>
+      <div class="shot"><img src="screenshots/14-reentry-gemini.png" alt="90 秒回神" loading="lazy"><span>90 秒回神 · Gemini</span></div>
+      <div class="shot"><img src="screenshots/05-stats-overview.png" alt="統計總覽" loading="lazy"><span>統計總覽</span></div>
+      <div class="shot"><img src="screenshots/06-stats-charts.png" alt="專注圖表與熱度" loading="lazy"><span>圖表與 12 週熱度</span></div>
+      <div class="shot"><img src="screenshots/15-weekly-report-gemini.png" alt="每週帳單" loading="lazy"><span>每週帳單 · Gemini</span></div>
+      <div class="shot"><img src="screenshots/08-ledger.png" alt="注意力帳本" loading="lazy"><span>注意力帳本</span></div>
+      <div class="shot"><img src="screenshots/18-settings-ai.png" alt="說明頁與 AI 狀態" loading="lazy"><span>說明 · Gemini 已啟用</span></div>
+      <div class="shot"><img src="screenshots/23-english-focus.png" alt="英文介面" loading="lazy"><span>English</span></div>
+    </div>
+  </section>
+
+  <section id="ai" class="reveal" style="border-top:0">
+    <div class="ai">
+      <div>
+        <span class="tag">AI · Built-in</span>
+        <h2>Gemini 已內建，打開即用</h2>
+        <p>回歸卡整理、一句話記帳、回神小語與每週帳單交給內建的 <strong>gemini-2.5-flash</strong> 生成。<strong>第一次開啟就生效，不需要任何人手動輸入 API Key</strong>，設定頁也不出現 Key 欄位。</p>
+        <p style="margin-top:10px">網路不通、逾時或額度用完時，四項功能會自動改用本機離線規則，介面清楚標示「離線規則」，App 仍然完整可用；你的紀錄永遠留在這台裝置。</p>
+        <div class="pill-row">
+          <span class="pill green">Gemini 已啟用</span>
+          <span class="pill amber">失敗自動退回離線規則</span>
+          <span class="pill blue">Key 不顯示於介面</span>
+        </div>
+      </div>
+      <div class="ai-list">
+        <div class="ai-item"><h4>回歸卡整理</h4><p>把雜亂的進度濃縮成「我做到哪／下一步是什麼」兩句，也能再手動微調。</p></div>
+        <div class="ai-item"><h4>一句話記帳</h4><p>「剛剛滑了 20 分鐘 IG」→ 短影音、−20 點、備註自動清理。</p></div>
+        <div class="ai-item"><h4>回神小語</h4><p>依中斷原因給一句溫和、可執行的提醒，陪你度過 90 秒。</p></div>
+        <div class="ai-item"><h4>每週帳單</h4><p>總結這週節奏，並提議下週可以試的一個小實驗；可重新產生與回顧上一週。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules" class="reveal">
+    <div class="head">
+      <span class="tag">Points</span>
+      <h2>注意力點數怎麼算</h2>
+      <p>點數是 Reflow 自訂的比喻，用來觀察節奏，不是臨床或醫療指標。</p>
+    </div>
+    <div class="rules">
+      <div class="table-card">
+        <table>
+          <thead><tr><th>行為</th><th>點數</th></tr></thead>
+          <tbody>
+            <tr><td>深度專注（中斷期間不計）</td><td class="plus">每分鐘 +1 點</td></tr>
+            <tr><td>完成 90 秒回神</td><td class="plus">每次 +15 點</td></tr>
+            <tr><td>中斷損失</td><td class="minus">每 30 秒 −1 點（最少 −2 點）</td></tr>
+            <tr><td>手動記帳（任何分類）</td><td class="minus">每分鐘 1 點（最少 1 點）</td></tr>
+            <tr><td>休息</td><td>不計點，時間到以通知提醒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <div class="note"><h4>存入 Deposit</h4><p>深度專注、成功回神、休息、散步、運動、睡眠、無聊放空。</p></div>
+        <div class="note"><h4>支出 Withdrawal</h4><p>中斷、短影音、多工切換、無效會議、熬夜、其他。</p></div>
+        <div class="note"><h4>時間戳而非前景計時</h4><p>App 離開前景或中斷期間不會多算專注；回到 App 時再以時間戳結算，必要時詢問是否記為中斷。</p></div>
+        <div class="note"><h4>資料留在裝置</h4><p>SwiftData 本機儲存；每次重新開啟 App 都會回到登入頁，登入同帳號即可看到原本紀錄。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="cta reveal" style="border-top:0">
+    <img class="icon" src="appicon.png" alt="Reflow App 圖示">
+    <h2>把注意力放回你手上</h2>
+    <p>SwiftUI × SwiftData × TipKit × Swift Charts × Gemini（內建）。原始碼與完整說明都在 GitHub。</p>
+    <div class="actions">
+      <!-- 上傳 GitHub 後，把 href 換成你的 repo 網址 -->
+      <a class="btn primary" href="https://github.com/" target="_blank" rel="noopener">在 GitHub 查看原始碼 →</a>
+      <a class="btn ghost" href="screenshots/15-weekly-report-gemini.png" target="_blank" rel="noopener">看大張截圖</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Reflow · 被打斷，也能 90 秒回神</div>
+    <div>不是醫療或心理治療服務；如有持續困擾，請尋求專業協助。</div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  })();
+</script>
+</body>
+</html>
